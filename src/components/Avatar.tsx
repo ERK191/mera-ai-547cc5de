@@ -18,8 +18,8 @@ export default function Avatar({ mouthLevel }: { mouthLevel: React.MutableRefObj
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, el.clientWidth / el.clientHeight, 0.1, 20);
-    camera.position.set(0, 1.35, 2.2);
-    camera.lookAt(0, 1.25, 0);
+    camera.position.set(0, 1.3, 3.2);
+    camera.lookAt(0, 1.15, 0);
     scene.add(new THREE.AmbientLight(0xffffff, 0.9));
     const dir = new THREE.DirectionalLight(0xffffff, 1.6);
     dir.position.set(1, 2, 2);
