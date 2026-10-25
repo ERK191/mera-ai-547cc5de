@@ -4,7 +4,7 @@ export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.LOVABLE_API_KEY;
+        const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("AI is not configured", { status: 500 });
         const { text } = (await request.json()) as { text: string };
         const clean = (text ?? "").replace(/[*_#`>\[\]()]/g, "").slice(0, 2000);
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/tts")({
           },
           body: JSON.stringify({
             model: "google/gemini-3.1-flash-tts-preview",
-            contents: [{ parts: [{ text: `Say in a warm, lively, youthful voice: ${clean}` }] }],
+            contents: [{ role: "user", parts: [{ text: `Say in a warm, lively, youthful voice: ${clean}` }] }],
             generationConfig: {
               responseModalities: ["AUDIO"],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } },

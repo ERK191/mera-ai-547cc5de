@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.LOVABLE_API_KEY;
+        const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("AI is not configured", { status: 500 });
         const { messages, mode } = (await request.json()) as { messages: UIMessage[]; mode?: string };
         const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/api/chat")({
         });
         const result = streamText({
           model: provider.responses("openai/gpt-6-astra"),
-          instructions: PERSONAS[mode ?? "assistant"] ?? PERSONAS.assistant,
+          instructions: (PERSONAS[mode ?? "assistant"] ?? PERSONAS["assistant"]) as string,
           messages: await convertToModelMessages(messages),
           abortSignal: request.signal,
           providerOptions: {

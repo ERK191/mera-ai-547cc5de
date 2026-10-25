@@ -29,7 +29,7 @@ export default function Avatar({ mouthLevel }: { mouthLevel: React.MutableRefObj
     const loader = new GLTFLoader();
     loader.register((p) => new VRMLoaderPlugin(p));
     loader.load(vrmAsset.url, (gltf) => {
-      vrm = gltf.userData.vrm as VRM;
+      vrm = gltf.userData["vrm"] as VRM;
       VRMUtils.rotateVRM0(vrm);
       // relax T-pose arms
       const h = vrm.humanoid;
