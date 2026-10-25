@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/tts")({
           },
           body: JSON.stringify({
             model: "google/gemini-3.1-flash-tts-preview",
-            contents: [{ role: "user", parts: [{ text: `Say in a warm, lively, youthful voice: ${clean}` }] }],
+            contents: [{ role: "user", parts: [{ text: `Speak in a mature, calm, confident adult voice with natural pacing: ${clean}` }] }],
             generationConfig: {
               responseModalities: ["AUDIO"],
               speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } },
