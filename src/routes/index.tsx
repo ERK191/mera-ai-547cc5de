@@ -4,7 +4,16 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import ReactMarkdown from "react-markdown";
-import { Send, Volume2, VolumeX, Trash2, Mic } from "lucide-react";
+import { Send, Volume2, VolumeX, Trash2, Mic, Paperclip, X, FileText } from "lucide-react";
+
+type Attachment = {
+  id: string;
+  name: string;
+  type: string;
+  dataUrl: string;
+  extracted?: string;
+  status: "parsing" | "ready" | "error";
+};
 
 const Avatar = lazy(() => import("@/components/Avatar"));
 const STORE = "mera-chat-v1";

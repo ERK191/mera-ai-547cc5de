@@ -20,7 +20,23 @@ export const Route = createFileRoute("/api/chat")({
       POST: async ({ request }) => {
         const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("AI is not configured", { status: 500 });
-        const { messages, mode } = (await request.json()) as { messages: UIMessage[]; mode?: string };
+        const { messages, mode, fileContexts } = (await request.json()) as {
+          messages: UIMessage[];
+          mode?: string;
+          fileContexts?: { name: string; text: string }[];
+        };
+        if (fileContexts?.length && messages.length) {
+          const last = messages[messages.length - 1];
+          if (last?.role === "user") {
+            const docs = fileContexts
+              .map((f) => `--- Content of attached file "${f.name}" ---\n${f.text}\n--- End of file ---`)
+              .join("\n\n");
+            last.parts = [
+              { type: "text", text: `The user attached these documents. Use their content to answer.\n\n${docs}` },
+              ...last.parts,
+            ];
+          }
+        }
         const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
         const provider = createOpenAI({
           baseURL: "https://ai.gateway.lovable.dev/v1",
