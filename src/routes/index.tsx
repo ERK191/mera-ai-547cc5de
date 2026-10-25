@@ -141,7 +141,7 @@ function App({ initial }: { initial: UIMessage[] }) {
           </Suspense>
         </ClientOnly>
         <div className="absolute left-6 top-6">
-          <h1 className="font-display text-4xl font-extrabold tracking-tight">Mera</h1>
+          <h1 className="font-sans text-3xl font-semibold">Mera</h1>
           <p className="text-sm text-muted-foreground">
             {speaking ? "Speaking…" : busy ? "Thinking…" : "Online"}
           </p>
