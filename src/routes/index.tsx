@@ -90,7 +90,9 @@ function App({ initial }: { initial: UIMessage[] }) {
     }),
     onFinish: ({ message }) => {
       const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-      if (voiceRef.current) speak(text);
+      // A failed turn finishes with no text; asking the voice to read that only
+      // produces a pointless request and a confusing extra error.
+      if (voiceRef.current && text.trim()) speak(text);
     },
   });
 
