@@ -25,7 +25,7 @@ describe("Chat attachments", () => {
   });
 
   it("rejects files over the 4 MB limit before reading them", async () => {
-    const huge = new File([new Uint8Array(MAX_FILE_BYTES + 1)], "huge.bin", {
+    const huge = new File(["x".repeat(MAX_FILE_BYTES + 1)], "huge.bin", {
       type: "application/octet-stream",
     });
     const picked = await readAttachment(huge);
