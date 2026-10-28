@@ -1,4 +1,5 @@
 # Roadmap
 
-- [ ] Diagnose "Something went wrong" in chat — both AI endpoints return 402 payment_required (insufficient AI credits). Confirm and tell Erick what to do.
-- [ ] Finish file support: attachment state + paperclip UI, file parsing, attachment chips, send `fileContexts` with the message (server side already done).
+- [x] Diagnose "Something went wrong" in chat — AI credits exhausted (14.66 of 10 used this month); both chat and voice now say "out of AI credits" plainly.
+- [x] Finish file support: paperclip button, attachment chips, text/PDF/image reading, documents sent with the message.
+- [ ] Blocked: confirm Mera answers from an attached file and speaks again — needs AI credits topped up (or the monthly grant on Nov 1).
