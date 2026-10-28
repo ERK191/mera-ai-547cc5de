@@ -4,14 +4,23 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import ReactMarkdown from "react-markdown";
-import { Send, Volume2, VolumeX, Trash2, Mic, Paperclip, X, FileText } from "lucide-react";
+import {
+  Send,
+  Volume2,
+  VolumeX,
+  Trash2,
+  Mic,
+  Paperclip,
+  X,
+  FileText,
+  Image as ImageIcon,
+  Loader2,
+  AlertTriangle,
+} from "lucide-react";
+import { MAX_FILES, readAttachment, type Picked } from "@/lib/attachments";
 
-type Attachment = {
+type Attachment = Picked & {
   id: string;
-  name: string;
-  type: string;
-  dataUrl: string;
-  extracted?: string;
   status: "parsing" | "ready" | "error";
 };
 
@@ -22,9 +31,16 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Mera — Your 3D AI Companion" },
-      { name: "description", content: "Chat and talk with Mera, a 3D AI assistant and roleplay character with voice and lip sync." },
+      {
+        name: "description",
+        content:
+          "Chat and talk with Mera, a 3D AI assistant and roleplay character with voice, lip sync and file attachments.",
+      },
       { property: "og:title", content: "Mera — Your 3D AI Companion" },
-      { property: "og:description", content: "A 3D AI assistant and roleplay character that talks back." },
+      {
+        property: "og:description",
+        content: "A 3D AI assistant and roleplay character that talks back and reads your files.",
+      },
     ],
   }),
   component: Index,
@@ -51,6 +67,8 @@ function App({ initial }: { initial: UIMessage[] }) {
   const [input, setInput] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [voiceError, setVoiceError] = useState("");
   const mouthLevel = useRef(0);
   const audioCtx = useRef<AudioContext | null>(null);
   const modeRef = useRef(mode);
@@ -58,17 +76,23 @@ function App({ initial }: { initial: UIMessage[] }) {
   const voiceRef = useRef(voiceOn);
   voiceRef.current = voiceOn;
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  // Document text waiting to ride on the next request. The transport reads and
+  // empties it, so a file is never resent on a later message.
+  const pendingDocs = useRef<{ name: string; text: string }[]>([]);
 
   const { messages, sendMessage, status, error, setMessages } = useChat({
     messages: initial,
     transport: new DefaultChatTransport({
       api: "/api/chat",
-      body: () => ({ mode: modeRef.current }),
+      body: () => ({ mode: modeRef.current, fileContexts: pendingDocs.current.splice(0) }),
     }),
     onFinish: ({ message }) => {
       const text = message.parts.map((p) => (p.type === "text" ? p.text : "")).join("");
-      if (voiceRef.current) speak(text);
+      // A failed turn finishes with no text; asking the voice to read that only
+      // produces a pointless request and a confusing extra error.
+      if (voiceRef.current && text.trim()) speak(text);
     },
   });
 
@@ -86,7 +110,19 @@ function App({ initial }: { initial: UIMessage[] }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text }),
       });
-      if (!res.ok) throw new Error(await res.text());
+      if (!res.ok) {
+        let message = "Mera couldn't speak that.";
+        try {
+          const parsed = (await res.json()) as { error?: string };
+          if (typeof parsed.error === "string") message = parsed.error;
+        } catch {
+          /* body wasn't JSON */
+        }
+        setVoiceError(message);
+        setSpeaking(false);
+        return;
+      }
+      setVoiceError("");
       const ctx = (audioCtx.current ??= new AudioContext());
       await ctx.resume();
       const buf = await ctx.decodeAudioData(await res.arrayBuffer());
@@ -120,12 +156,87 @@ function App({ initial }: { initial: UIMessage[] }) {
     }
   }
 
+  function addFiles(files: FileList | File[]) {
+    const list = Array.from(files);
+    if (!list.length) return;
+    const room = MAX_FILES - attachments.length;
+    if (room <= 0) {
+      setVoiceError(`You can attach up to ${MAX_FILES} files at a time.`);
+      return;
+    }
+    const chosen = list.slice(0, room);
+    const ids = chosen.map((_, i) => `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`);
+    setAttachments((prev) => [
+      ...prev,
+      ...chosen.map((file, i) => ({
+        id: ids[i]!,
+        name: file.name,
+        type: file.type || "application/octet-stream",
+        size: file.size,
+        kind: "other" as const,
+        status: "parsing" as const,
+      })),
+    ]);
+    chosen.forEach(async (file, i) => {
+      const id = ids[i]!;
+      try {
+        const picked = await readAttachment(file);
+        setAttachments((prev) =>
+          prev.map((a) =>
+            a.id === id
+              ? { ...a, ...picked, status: picked.error ? ("error" as const) : ("ready" as const) }
+              : a,
+          ),
+        );
+      } catch (e) {
+        setAttachments((prev) =>
+          prev.map((a) =>
+            a.id === id
+              ? { ...a, status: "error" as const, error: e instanceof Error ? e.message : "Could not read file" }
+              : a,
+          ),
+        );
+      }
+    });
+  }
+
+  function removeAttachment(id: string) {
+    setAttachments((prev) => prev.filter((a) => a.id !== id));
+  }
+
   function submit(text = input) {
-    if (!text.trim() || status === "streaming" || status === "submitted") return;
+    if (status === "streaming" || status === "submitted") return;
+    const usable = attachments.filter((a) => a.status === "ready");
+    const docs = usable.filter((a) => a.text);
+    const images = usable.filter((a) => a.kind === "image" && a.dataUrl);
+    const typed = text.trim();
+    if (!typed && !docs.length && !images.length) return;
+
+    const names = usable.map((a) => a.name);
+    const body =
+      typed ||
+      (names.length ? `Please review the attached file${names.length > 1 ? "s" : ""}.` : "");
+    const message = names.length ? `${body}\n\n(Attached: ${names.join(", ")})` : body;
+
+    pendingDocs.current = docs.map((a) => ({ name: a.name, text: a.text! }));
     audioCtx.current ??= new AudioContext();
     audioCtx.current.resume();
-    sendMessage({ text });
+    sendMessage({
+      text: message,
+      ...(images.length
+        ? {
+            files: images.map((a) => ({
+              type: "file" as const,
+              url: a.dataUrl!,
+              mediaType: a.type,
+              filename: a.name,
+            })),
+          }
+        : {}),
+    });
     setInput("");
+    setAttachments([]);
+    setVoiceError("");
   }
 
   function listen() {
@@ -140,6 +251,7 @@ function App({ initial }: { initial: UIMessage[] }) {
   }
 
   const busy = status === "streaming" || status === "submitted";
+  const parsing = attachments.some((a) => a.status === "parsing");
 
   return (
     <main className="grid h-screen grid-cols-1 bg-background bg-stage font-sans text-foreground lg:grid-cols-[1.1fr_1fr]">
@@ -196,7 +308,7 @@ function App({ initial }: { initial: UIMessage[] }) {
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
           {messages.length === 0 && (
             <p className="mt-10 text-center text-muted-foreground">
-              Say hi to Mera — ask anything, or switch to roleplay.
+              Say hi to Mera — ask anything, switch to roleplay, or attach a file to talk about it.
             </p>
           )}
           {messages.map((m) => (
@@ -204,7 +316,7 @@ function App({ initial }: { initial: UIMessage[] }) {
               <div
                 className={
                   m.role === "user"
-                    ? "max-w-[80%] rounded-2xl rounded-br-sm bg-secondary px-4 py-2 text-secondary-foreground"
+                    ? "max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-secondary px-4 py-2 text-secondary-foreground"
                     : "prose prose-invert max-w-none text-foreground"
                 }
               >
@@ -215,9 +327,47 @@ function App({ initial }: { initial: UIMessage[] }) {
             </div>
           ))}
           {status === "submitted" && <p className="animate-pulse text-primary">Mera is thinking…</p>}
-          {error && <p className="text-destructive">Something went wrong: {error.message}</p>}
+          {(error || voiceError) && (
+            <p className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span>{error?.message || voiceError}</span>
+            </p>
+          )}
           <div ref={endRef} />
         </div>
+
+        {attachments.length > 0 && (
+          <div className="flex flex-wrap gap-2 px-4 pb-1">
+            {attachments.map((a) => (
+              <span
+                key={a.id}
+                title={a.error ?? `${a.name} · ${Math.max(1, Math.round(a.size / 1024))} KB`}
+                className={`flex max-w-full items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs ${
+                  a.status === "error"
+                    ? "border-destructive/50 bg-destructive/10 text-destructive"
+                    : "border-border bg-muted text-foreground"
+                }`}
+              >
+                {a.status === "parsing" ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : a.kind === "image" ? (
+                  <ImageIcon size={14} />
+                ) : (
+                  <FileText size={14} />
+                )}
+                <span className="truncate">{a.name}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${a.name}`}
+                  onClick={() => removeAttachment(a.id)}
+                  className="rounded-full p-0.5 hover:bg-foreground/10"
+                >
+                  <X size={12} />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
 
         <form
           onSubmit={(e) => {
@@ -226,6 +376,25 @@ function App({ initial }: { initial: UIMessage[] }) {
           }}
           className="m-4 flex items-end gap-2 rounded-2xl border border-input bg-muted p-2"
         >
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              if (e.target.files) addFiles(e.target.files);
+              e.target.value = "";
+            }}
+          />
+          <button
+            type="button"
+            aria-label="Attach files"
+            title="Attach files"
+            onClick={() => fileInputRef.current?.click()}
+            className="rounded-xl p-2.5 text-muted-foreground hover:text-foreground"
+          >
+            <Paperclip size={18} />
+          </button>
           <button
             type="button"
             aria-label="Speak"
@@ -250,11 +419,11 @@ function App({ initial }: { initial: UIMessage[] }) {
           />
           <button
             type="submit"
-            disabled={busy || !input.trim()}
+            disabled={busy || (!input.trim() && !attachments.some((a) => a.status === "ready"))}
             aria-label="Send"
             className="rounded-xl bg-primary p-2.5 text-primary-foreground disabled:opacity-40"
           >
-            <Send size={18} />
+            {parsing ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
           </button>
         </form>
       </section>

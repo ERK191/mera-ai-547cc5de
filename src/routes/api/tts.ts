@@ -1,5 +1,27 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+/**
+ * Turns an upstream failure into a short, actionable sentence. Credit and
+ * access problems come back as JSON from the gateway, so pass its own wording
+ * through instead of dumping a raw body on the client.
+ */
+export function describeTtsError(status: number, body: string): string {
+  let detail = "";
+  try {
+    const parsed = JSON.parse(body);
+    detail = typeof parsed?.message === "string" ? parsed.message : "";
+  } catch {
+    detail = "";
+  }
+  if (status === 402 || /not enough credits|insufficient/i.test(detail)) {
+    return "Mera is out of AI credits, so she can't speak. Top up credits to bring her voice back.";
+  }
+  if (status === 403) return detail || "Mera's AI access is blocked for this workspace.";
+  if (status === 429) return "Mera's voice is rate limited — try again in a moment.";
+  if (status >= 500) return "Mera's voice service is having trouble right now.";
+  return detail || "Mera couldn't speak that.";
+}
+
 export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
@@ -27,7 +49,11 @@ export const Route = createFileRoute("/api/tts")({
           }),
         });
         if (!res.ok) {
-          return new Response(await res.text(), { status: res.status });
+          const body = await res.text();
+          return new Response(JSON.stringify({ error: describeTtsError(res.status, body) }), {
+            status: res.status,
+            headers: { "Content-Type": "application/json" },
+          });
         }
         return new Response(res.body, {
           headers: { "Content-Type": res.headers.get("Content-Type") ?? "audio/wav" },

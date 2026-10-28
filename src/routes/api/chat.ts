@@ -14,6 +14,36 @@ const PERSONAS: Record<string, string> = {
     "You are Mera, a playful, witty and caring anime-style character with a vivid personality. Stay in character, express emotions, react naturally, and keep the conversation fun and immersive. You can still help with real questions, but always in your own charming voice. Keep replies fairly short, like natural dialogue.",
 };
 
+/**
+ * Turns an upstream failure into something the user can act on. The AI Gateway
+ * answers credit and access problems with a JSON body, so surface its own
+ * wording instead of the generic "An error occurred." the SDK would emit.
+ */
+export function describeAiError(error: unknown): string {
+  const e = (error ?? {}) as { statusCode?: number; responseBody?: string; message?: string };
+  let detail = "";
+  try {
+    const body = e.responseBody ? JSON.parse(e.responseBody) : undefined;
+    if (typeof body?.message === "string") detail = body.message;
+    else if (typeof body?.error?.message === "string") detail = body.error.message;
+  } catch {
+    detail = "";
+  }
+  if (!detail && typeof e.message === "string") detail = e.message;
+
+  const status = e.statusCode;
+  if (status === 402 || /not enough credits|insufficient/i.test(detail)) {
+    return "Mera is out of AI credits. Top up credits to keep chatting and talking.";
+  }
+  if (status === 403) return detail || "Mera's AI access is blocked for this workspace.";
+  if (status === 401) return "Mera's AI is not configured correctly.";
+  if (status === 429) return "Mera is being rate limited — try again in a moment.";
+  if (typeof status === "number" && status >= 500) {
+    return "Mera's AI provider is having trouble — try again in a moment.";
+  }
+  return detail || "Something went wrong while talking to Mera.";
+}
+
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
@@ -59,7 +89,10 @@ export const Route = createFileRoute("/api/chat")({
             },
           },
         });
-        return withLovableAiGatewayRunIdHeader(result.toUIMessageStreamResponse(), runIdFetch);
+        return withLovableAiGatewayRunIdHeader(
+          result.toUIMessageStreamResponse({ onError: describeAiError }),
+          runIdFetch,
+        );
       },
     },
   },
