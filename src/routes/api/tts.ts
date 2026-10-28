@@ -44,7 +44,7 @@ export const Route = createFileRoute("/api/tts")({
             contents: [{ role: "user", parts: [{ text: `Read this as a professional adult British English female voiceover artist: clear Received Pronunciation accent, warm, friendly, polished and smooth, measured pace: ${clean}` }] }],
             generationConfig: {
               responseModalities: ["AUDIO"],
-              speechConfig: { voiceConfig: { voiceName: "Sulafat" } },
+              speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Sulafat" } } },
             },
           }),
         });
