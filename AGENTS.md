@@ -8,3 +8,10 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+> [!IMPORTANT]
+> Chat attachments are converted in the browser: documents and PDFs become
+> extracted text passed to the model as `fileContexts`, images as inline file
+> parts. Keep the PDF parser behind a dynamic import so it never reaches the
+> server build, and map every upstream AI failure to a sentence the user can
+> act on instead of a generic error.
