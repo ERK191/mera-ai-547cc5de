@@ -46,7 +46,8 @@ async function readPdf(file: File): Promise<string> {
   const pdfjs = await import("pdfjs-dist");
   const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
   pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+  const task = pdfjs.getDocument({ data: await file.arrayBuffer() });
+  const doc = await task.promise;
   const pages: string[] = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
@@ -57,7 +58,7 @@ async function readPdf(file: File): Promise<string> {
         .join(" "),
     );
   }
-  await doc.destroy();
+  await task.destroy();
   return clip(pages.join("\n\n"));
 }
 
