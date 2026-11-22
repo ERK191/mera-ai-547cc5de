@@ -332,7 +332,7 @@ function App({ initial }: { initial: UIMessage[] }) {
               Say hi to Mera — ask anything, switch to roleplay, or attach a file to talk about it.
             </p>
           )}
-          {messages.map((m) => (
+          {messages.filter((m) => !(m.role === "user" && m.parts.some((p) => p.type === "text" && p.text.startsWith("[Screen share]")))).map((m) => (
             <div key={m.id} className={m.role === "user" ? "flex justify-end" : ""}>
               <div
                 className={
