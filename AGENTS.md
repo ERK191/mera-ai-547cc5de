@@ -15,3 +15,5 @@
 > parts. Keep the PDF parser behind a dynamic import so it never reaches the
 > server build, and map every upstream AI failure to a sentence the user can
 > act on instead of a generic error.
+
+- Screen commentary uses explicitly consented browser capture and the existing image-chat transport; strip screen images before persisting history and release capture on stop, failure, or unmount to protect privacy.
