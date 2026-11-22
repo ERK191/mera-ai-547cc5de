@@ -17,3 +17,4 @@
 > act on instead of a generic error.
 
 - Screen commentary uses explicitly consented browser capture and the existing image-chat transport; strip screen images before persisting history and release capture on stop, failure, or unmount to protect privacy.
+- Prebundle Radix dialog and slot alongside the template's React dependencies so lazy-route discovery does not mix React instances in an open preview.
