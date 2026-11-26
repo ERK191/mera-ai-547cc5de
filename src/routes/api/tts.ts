@@ -26,6 +26,8 @@ export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { authenticateRequest } = await import("@/lib/request-auth.server");
+        if (!await authenticateRequest(request)) return Response.json({ error: "Please sign in to hear Mera." }, { status: 401 });
         const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("AI is not configured", { status: 500 });
         const { text } = (await request.json()) as { text: string };

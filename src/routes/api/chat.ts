@@ -48,6 +48,9 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { authenticateRequest } = await import("@/lib/request-auth.server");
+        const client = await authenticateRequest(request);
+        if (!client) return new Response("Please sign in to chat with Mera.", { status: 401 });
         const apiKey = process.env["LOVABLE_API_KEY"];
         if (!apiKey) return new Response("AI is not configured", { status: 500 });
         const { messages, mode, fileContexts } = (await request.json()) as {
@@ -66,6 +69,12 @@ export const Route = createFileRoute("/api/chat")({
               ...last.parts,
             ];
           }
+        }
+        const { data: remaining, error: usageError } = await client.rpc("consume_message");
+        if (usageError || remaining === null) return new Response("Couldn’t check your weekly messages. Please try again.", { status: 503 });
+        if (remaining < 0) {
+          const { LIMIT_MESSAGE } = await import("@/lib/message-limit");
+          return new Response(LIMIT_MESSAGE, { status: 429, headers: { "X-Mera-Remaining": "0", "Cache-Control": "no-store" } });
         }
         const runIdFetch = createLovableAiGatewayRunIdFetch(getLovableAiGatewayRunId(request));
         const provider = createOpenAI({
@@ -89,10 +98,13 @@ export const Route = createFileRoute("/api/chat")({
             },
           },
         });
-        return withLovableAiGatewayRunIdHeader(
+        const response = withLovableAiGatewayRunIdHeader(
           result.toUIMessageStreamResponse({ onError: describeAiError }),
           runIdFetch,
         );
+        response.headers.set("X-Mera-Remaining", String(remaining));
+        response.headers.set("Cache-Control", "no-store");
+        return response;
       },
     },
   },

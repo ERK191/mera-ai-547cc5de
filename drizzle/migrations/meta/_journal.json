@@ -8,6 +8,20 @@
       "when": 1795349770355,
       "tag": "0000_weekly_message_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795682067905,
+      "tag": "0001_enforce_fixed_weekly_limit",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795682136520,
+      "tag": "0002_create_account_profiles",
+      "breakpoints": true
     }
   ]
 }

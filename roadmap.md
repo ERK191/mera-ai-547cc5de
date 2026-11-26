@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Save account profile names and create profiles automatically on signup.
+
+- [ ] Add login and account creation, secure chat, and enforce 300 messages per account per UTC week.
+- [ ] Verify account access and weekly-limit enforcement end to end.
+
 - [x] Add opt-in screen sharing and recurring AI comments with consent, stop controls, and screenshot privacy.
 - [ ] Verify live screen commentary and speech — requires consent to existing paid AI usage; capture and transport checked without paid calls.
 

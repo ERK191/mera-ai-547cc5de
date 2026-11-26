@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      profiles: {
+        Row: {
+          display_name: string
+          id: string
+        }
+        Insert: {
+          display_name?: string
+          id: string
+        }
+        Update: {
+          display_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
       weekly_usage: {
         Row: {
           count: number
