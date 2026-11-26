@@ -98,7 +98,7 @@ export const Route = createFileRoute("/api/chat")({
             },
           },
         });
-        const response = withLovableAiGatewayRunIdHeader(
+        const response = await withLovableAiGatewayRunIdHeader(
           result.toUIMessageStreamResponse({ onError: describeAiError }),
           runIdFetch,
         );
