@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add Terms and Privacy pages and link them from sign-in.
+
 - [ ] Save account profile names and create profiles automatically on signup.
 
 - [ ] Add login and account creation, secure chat, and enforce 300 messages per account per UTC week.

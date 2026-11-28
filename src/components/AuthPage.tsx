@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
@@ -75,6 +75,9 @@ export function AuthPage() {
         </Button>
         <Button variant="outline" disabled={busy} onClick={() => void social("lovable")} className="h-11 w-full">Continue with Lovable</Button>
       </div>
+      <p className="mt-6 text-center text-xs leading-5 text-muted-foreground">
+        By continuing, you agree to Mera's <Link to="/terms" className="text-primary underline underline-offset-4">Terms of Service</Link> and <Link to="/privacy" className="text-primary underline underline-offset-4">Privacy Policy</Link>.
+      </p>
     </div>
   </main>;
 }
