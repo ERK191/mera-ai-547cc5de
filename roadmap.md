@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add clearly marked operator, contact, retention and governing-law placeholders to the legal pages.
+
 - [x] Add Terms and Privacy pages and link them from sign-in.
 
 - [ ] Save account profile names and create profiles automatically on signup.

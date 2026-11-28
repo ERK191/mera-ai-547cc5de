@@ -19,6 +19,9 @@ function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <LegalSection title="1. Who this policy covers">
+        <p><strong>Operator responsible for information:</strong> [FULL LEGAL NAME OF INDIVIDUAL OR REGISTERED ENTITY OPERATING MERA]</p>
+        <p><strong>Privacy contact email:</strong> [EMAIL FOR PRIVACY AND ACCOUNT-DELETION REQUESTS]</p>
+        <p><strong>Operator location:</strong> [COUNTRY AND STATE / PROVINCE, IF APPLICABLE — ALIGN WITH THE REVIEWED TERMS]</p>
         <p>This policy explains how Mera's operator handles information when you visit Mera, create an account or use chat, voice, files and screen sharing.</p>
         <p>Mera uses service providers to operate. We do not sell your personal information or use it for third-party advertising.</p>
       </LegalSection>
@@ -70,14 +73,22 @@ function PrivacyPage() {
       </LegalSection>
 
       <LegalSection title="8. Retention and deletion">
-        <p>Account, profile and weekly usage records are kept while your account is active and as needed afterwards for security, disputes and legal obligations. Browser chat history remains until you clear it. Service providers keep information for the periods described in their own policies.</p>
+        <p>The operator must complete the following retention details using actual practices and verified provider settings. No duration below is a confirmed retention or deletion promise until completed and reviewed.</p>
+        <ul>
+          <li><strong>Account and profile records:</strong> [HOW LONG THESE RECORDS ARE KEPT WHILE ACTIVE AND AFTER ACCOUNT CLOSURE, AND WHY]</li>
+          <li><strong>Weekly message-usage records:</strong> [RETENTION PERIOD AND WHEN OLD WEEKLY RECORDS ARE DELETED]</li>
+          <li><strong>Operational and security logs:</strong> [WHAT IS LOGGED, WHO KEEPS IT, RETENTION PERIODS AND SECURITY / LEGAL REASONS]</li>
+          <li><strong>AI requests, attachments and voice processing:</strong> [VERIFIED PROVIDER RETENTION PERIODS, SETTINGS AND RELEVANT POLICY LINKS]</li>
+          <li><strong>Deletion requests:</strong> [EXPECTED TIME TO PROCESS REQUESTS, BACKUP DELETION TIMING AND ANY LEGAL RETENTION EXCEPTIONS]</li>
+        </ul>
+        <p>Browser chat history remains until you clear it or your browser removes it. Screen screenshots are excluded from saved browser history, but are sent to the AI service. Confirm upstream retention separately; removing browser history does not delete provider logs. Lovable visitor analytics has the separate retention periods described above.</p>
         <p>You can ask Mera's operator to delete your account and associated server-side information. Some information may need to be kept where the law requires it. Deleting your account does not automatically erase chat history already stored in a browser, so clear that history as well, especially on a shared device.</p>
       </LegalSection>
 
       <LegalSection title="9. Your rights and choices">
         <p>Depending on where you live, you may have rights to access, correct, delete or receive a copy of your personal information, object to or restrict some processing, withdraw consent and complain to a data protection authority.</p>
         <p>You can use Mera without microphone or screen sharing. You can turn voice replies off, remove attachments before sending, stop screen sharing, clear your chat and sign out. A Global Privacy Control signal stops Lovable's recording of clicks and other actions.</p>
-        <p>To make a privacy or account-deletion request, contact Mera's operator. We may need to verify that the request concerns your account.</p>
+        <p>To make a privacy or account-deletion request, email [EMAIL FOR PRIVACY AND ACCOUNT-DELETION REQUESTS]. We may need to verify that the request concerns your account.</p>
       </LegalSection>
 
       <LegalSection title="10. Security, international processing and children">
@@ -88,7 +99,7 @@ function PrivacyPage() {
 
       <LegalSection title="11. Changes and contact">
         <p>We may update this policy when Mera, its providers or legal requirements change. The date at the top shows the latest version. Significant changes may receive additional notice.</p>
-        <p>For privacy questions or requests, contact Mera's operator.</p>
+        <p>For privacy questions or requests, contact [FULL LEGAL OPERATOR NAME] at [EMAIL FOR PRIVACY AND ACCOUNT-DELETION REQUESTS].</p>
       </LegalSection>
     </LegalPage>
   );

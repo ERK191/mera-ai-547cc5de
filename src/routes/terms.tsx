@@ -19,6 +19,8 @@ function TermsPage() {
   return (
     <LegalPage title="Terms of Service">
       <LegalSection title="1. About these terms">
+        <p><strong>Operator:</strong> [FULL LEGAL NAME OF INDIVIDUAL OR REGISTERED ENTITY OPERATING MERA]</p>
+        <p><strong>Contact email:</strong> [SUPPORT AND LEGAL CONTACT EMAIL]</p>
         <p>These Terms of Service are an agreement between you and Mera's operator. They govern your use of Mera's website, account, AI chat, voice, file and screen-sharing features.</p>
         <p>By creating an account or using Mera, you agree to these terms and our Privacy Policy. If you do not agree, do not use the service.</p>
       </LegalSection>
@@ -74,7 +76,12 @@ function TermsPage() {
 
       <LegalSection title="10. Changes and contact">
         <p>We may update these terms as Mera changes or when the law requires it. The date at the top shows the latest version. If a change is significant, we may provide additional notice. Continuing to use Mera after updated terms take effect means you accept them.</p>
-        <p>For questions about these terms, your account or a deletion request, contact Mera's operator.</p>
+        <p>For questions about these terms, your account or a deletion request, contact [FULL LEGAL OPERATOR NAME] at [SUPPORT AND LEGAL CONTACT EMAIL].</p>
+      </LegalSection>
+
+      <LegalSection title="11. Governing law">
+        <p><strong>Proposed governing-law location:</strong> [COUNTRY AND STATE / PROVINCE, IF APPLICABLE — CONFIRM WITH A QUALIFIED LEGAL ADVISER]</p>
+        <p>The governing-law clause is incomplete until the operator supplies and reviews this location. Any completed clause must preserve mandatory consumer protections and other rights that apply where users live.</p>
       </LegalSection>
     </LegalPage>
   );

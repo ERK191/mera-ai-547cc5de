@@ -12,6 +12,9 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
         </nav>
         <h1 className="mt-8 font-sans text-3xl font-semibold sm:text-4xl">{title}</h1>
         <p className="mt-2 text-sm text-muted-foreground">Last updated: 28 November 2026</p>
+        <p role="note" className="mt-5 border-l-2 border-primary pl-4 text-sm leading-6 text-muted-foreground">
+          <strong className="text-foreground">Draft — operator details incomplete.</strong> Square-bracketed fields must be completed and checked before these pages are used as final policies. They are not confirmed facts or a guarantee of legal compliance. Have a qualified legal adviser review the completed policies for your service and users.
+        </p>
         <div className="mt-8 space-y-8 text-sm leading-7 text-foreground sm:text-base">{children}</div>
       </article>
     </main>
