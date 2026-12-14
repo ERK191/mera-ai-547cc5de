@@ -17,6 +17,8 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as ApiCreateImageRouteImport } from './routes/api/create/image'
+import { Route as ApiCreateProjectRouteImport } from './routes/api/create/project'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,6 +59,16 @@ const ApiTtsRoute = ApiTtsRouteImport.update({
   path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCreateImageRoute = ApiCreateImageRouteImport.update({
+  id: '/api/create/image',
+  path: '/api/create/image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCreateProjectRoute = ApiCreateProjectRouteImport.update({
+  id: '/api/create/project',
+  path: '/api/create/project',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -66,6 +78,8 @@ export interface FileRoutesByFullPath {
   '/chat': typeof AuthenticatedChatRoute
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/create/image': typeof ApiCreateImageRoute
+  '/api/create/project': typeof ApiCreateProjectRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,6 +89,8 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/create/image': typeof ApiCreateImageRoute
+  '/api/create/project': typeof ApiCreateProjectRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,13 +102,32 @@ export interface FileRoutesById {
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/create/image': typeof ApiCreateImageRoute
+  '/api/create/project': typeof ApiCreateProjectRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/privacy' | '/terms' | '/chat' | '/api/chat' | '/api/tts'
+    | '/'
+    | '/auth'
+    | '/privacy'
+    | '/terms'
+    | '/chat'
+    | '/api/chat'
+    | '/api/tts'
+    | '/api/create/image'
+    | '/api/create/project'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/privacy' | '/terms' | '/chat' | '/api/chat' | '/api/tts'
+  to:
+    | '/'
+    | '/auth'
+    | '/privacy'
+    | '/terms'
+    | '/chat'
+    | '/api/chat'
+    | '/api/tts'
+    | '/api/create/image'
+    | '/api/create/project'
   id:
     | '__root__'
     | '/'
@@ -103,6 +138,8 @@ export interface FileRouteTypes {
     | '/_authenticated/chat'
     | '/api/chat'
     | '/api/tts'
+    | '/api/create/image'
+    | '/api/create/project'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -113,6 +150,8 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
+  ApiCreateImageRoute: typeof ApiCreateImageRoute
+  ApiCreateProjectRoute: typeof ApiCreateProjectRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -173,6 +212,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/create/image': {
+      id: '/api/create/image'
+      path: '/api/create/image'
+      fullPath: '/api/create/image'
+      preLoaderRoute: typeof ApiCreateImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/create/project': {
+      id: '/api/create/project'
+      path: '/api/create/project'
+      fullPath: '/api/create/project'
+      preLoaderRoute: typeof ApiCreateProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -195,6 +248,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiChatRoute: ApiChatRoute,
   ApiTtsRoute: ApiTtsRoute,
+  ApiCreateImageRoute: ApiCreateImageRoute,
+  ApiCreateProjectRoute: ApiCreateProjectRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

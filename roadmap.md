@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Add a per-account, per-version “What’s changed” note when Mera starts after an update.
+- [ ] Let Assistant mode create images and downloadable app/game source projects with build instructions; do not claim unsigned source is an APK, IPA or EXE.
+- [ ] Make generated apps/games playable instantly in Mera without user API keys, paid add-ons or local setup.
+- [ ] Verify update-note persistence and creation flows without spending AI credits.
+
 - [x] Add clearly marked operator, contact, retention and governing-law placeholders to the legal pages.
 
 - [x] Add Terms and Privacy pages and link them from sign-in.

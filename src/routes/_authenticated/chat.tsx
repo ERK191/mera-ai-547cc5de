@@ -8,7 +8,6 @@ import { ClientOnly } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import ReactMarkdown from "react-markdown";
 import {
   Send,
   Volume2,
@@ -25,6 +24,10 @@ import {
 import { MAX_FILES, readAttachment, type Picked } from "@/lib/attachments";
 import { ScreenShare } from "@/components/ScreenShare";
 import { SCREEN_FILE_NAME } from "@/lib/screen-share";
+import { WhatsChanged } from "@/components/WhatsChanged";
+import { ChatMessagePart } from "@/components/ChatMessagePart";
+import { classifyCreationRequest, type CreationKind } from "@/lib/creation-requests";
+import { generatedImageSchema, generatedProjectSchema } from "@/lib/creation-schema";
 
 type Attachment = Picked & {
   id: string;
@@ -40,15 +43,15 @@ export const Route = createFileRoute("/_authenticated/chat")({
       { title: "Chat with Mera — Your 3D AI Companion" },
       {
         name: "description",
-        content:
-          "Chat and talk with Mera, a 3D AI assistant and roleplay character with voice, lip sync and file attachments.",
+          content:
+          "Chat with Mera, create images, and build instantly previewable apps and games with voice, lip sync and file attachments.",
       },
       { property: "og:title", content: "Chat with Mera — Your 3D AI Companion" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
-        content: "A 3D AI assistant and roleplay character that talks back and reads your files.",
+        content: "A 3D AI assistant that talks, reads files, generates images and builds instantly previewable apps and games.",
       },
     ],
   }),
@@ -100,6 +103,7 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [creationBusy, setCreationBusy] = useState<CreationKind | null>(null);
   const [voiceError, setVoiceError] = useState("");
   const mouthLevel = useRef(0);
   const audioCtx = useRef<AudioContext | null>(null);
@@ -141,12 +145,16 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
     const cleaned = messages.map((m) => ({ ...m, parts: m.parts.filter((p) => p.type !== "file" || p.filename !== SCREEN_FILE_NAME) }));
     if (status === "ready" || status === "error") {
       if (messages.some((m) => m.parts.some((p) => p.type === "file" && p.filename === SCREEN_FILE_NAME))) setMessages(cleaned);
-      localStorage.setItem(STORE, JSON.stringify(cleaned));
+      try {
+        localStorage.setItem(STORE, JSON.stringify(cleaned));
+      } catch {
+        // Large creations remain usable in this session if storage is full.
+      }
     }
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, status]);
   useEffect(() => localStorage.setItem(STORE + "-mode", mode), [mode]);
-  useEffect(() => inputRef.current?.focus(), [status]);
+  useEffect(() => inputRef.current?.focus(), [status, creationBusy]);
 
   async function speak(text: string) {
     try {
@@ -259,6 +267,14 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
     const typed = text.trim();
     if (!typed && !docs.length && !images.length) return;
 
+    const creation = mode === "assistant" && usable.length === 0
+      ? classifyCreationRequest(typed)
+      : null;
+    if (creation) {
+      void runCreation(creation, typed);
+      return;
+    }
+
     const names = usable.map((a) => a.name);
     const body =
       typed ||
@@ -286,6 +302,68 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
     setVoiceError("");
   }
 
+  async function runCreation(kind: CreationKind, prompt: string) {
+    const userMessage: UIMessage = {
+      id: crypto.randomUUID(),
+      role: "user",
+      parts: [{ type: "text", text: prompt }],
+    };
+    setMessages((current) => [...current, userMessage]);
+    setCreationBusy(kind);
+    setInput("");
+    setVoiceError("");
+    audioCtx.current ??= new AudioContext();
+    void audioCtx.current.resume();
+
+    try {
+      const response = await fetch(`/api/create/${kind === "image" ? "image" : "project"}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...await authHeaders() },
+        body: JSON.stringify({ prompt }),
+      });
+      const left = response.headers.get("X-Mera-Remaining");
+      if (left !== null) setRemaining(Number(left));
+      const payload: unknown = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const message = (payload as { error?: unknown }).error;
+        throw new Error(typeof message === "string" ? message : "Mera couldn’t create that. Please try again.");
+      }
+
+      let assistantMessage: UIMessage;
+      if (kind === "image") {
+        const image = generatedImageSchema.safeParse(payload);
+        if (!image.success) throw new Error("Mera’s image didn’t arrive correctly. Please try again.");
+        assistantMessage = {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          parts: [
+            { type: "text", text: "Here’s the image I created for you." },
+            { type: "file", url: image.data.url, mediaType: image.data.mediaType, filename: image.data.filename },
+          ],
+        };
+      } else {
+        const project = generatedProjectSchema.safeParse(payload);
+        if (!project.success) throw new Error("Mera’s project didn’t arrive correctly. Please try again.");
+        assistantMessage = {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          parts: [
+            { type: "text", text: project.data.summary },
+            { type: "data-mera-project", data: project.data },
+          ],
+        };
+      }
+      setMessages((current) => [...current, assistantMessage]);
+      const spoken = assistantMessage.parts.find((part) => part.type === "text");
+      if (voiceRef.current && spoken?.type === "text") void speak(spoken.text);
+    } catch (failure) {
+      setVoiceError(failure instanceof Error ? failure.message : "Mera couldn’t create that. Please try again.");
+    } finally {
+      setCreationBusy(null);
+      void queryClient.invalidateQueries({ queryKey: ["weekly-usage", userId] });
+    }
+  }
+
   function listen() {
     const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SR) return alert("Voice input isn't supported in this browser.");
@@ -297,7 +375,7 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
     rec.start();
   }
 
-  const busy = status === "streaming" || status === "submitted";
+  const busy = status === "streaming" || status === "submitted" || creationBusy !== null;
   const parsing = attachments.some((a) => a.status === "parsing");
 
   return (
@@ -319,6 +397,7 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
       <section className="flex min-h-0 flex-col border-l border-border bg-card backdrop-blur-xl">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-2 text-sm">
           <span className="mr-auto text-muted-foreground">{remaining === null ? "Checking messages…" : `${remaining} / 300 messages left this week`}</span>
+          <WhatsChanged userId={userId} />
           <AccountProfile userId={userId} />
           <Button variant="ghost" size="sm" onClick={() => void signOut()}>Sign out</Button>
         </div>
@@ -374,7 +453,7 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
           {messages.length === 0 && (
             <p className="mt-10 text-center text-muted-foreground">
-              Say hi to Mera — ask anything, switch to roleplay, or attach a file to talk about it.
+              Say hi, attach a file, or ask Assistant mode to create an image, app or game you can preview instantly.
             </p>
           )}
           {messages.filter((m) => !(m.role === "user" && m.parts.some((p) => p.type === "text" && p.text.startsWith("[Screen share]")))).map((m) => (
@@ -386,13 +465,15 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
                     : "prose prose-invert max-w-none text-foreground"
                 }
               >
-                {m.parts.map((p, i) =>
-                  p.type === "text" ? <ReactMarkdown key={i}>{p.text}</ReactMarkdown> : null,
-                )}
+                {m.parts.map((part, index) => (
+                  <ChatMessagePart key={index} part={part} index={index} />
+                ))}
               </div>
             </div>
           ))}
           {status === "submitted" && <p className="animate-pulse text-primary">Mera is thinking…</p>}
+          {creationBusy === "image" && <p role="status" className="animate-pulse text-primary">Mera is creating your image…</p>}
+          {creationBusy === "project" && <p role="status" className="animate-pulse text-primary">Mera is building your app and instant preview…</p>}
           {(error || voiceError) && (
             <p className="flex items-start gap-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
               <AlertTriangle size={16} className="mt-0.5 shrink-0" />
@@ -480,7 +561,7 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
                 submit();
               }
             }}
-            placeholder="Message Mera…"
+            placeholder={mode === "assistant" ? "Ask Mera to create an image, app, game or anything else…" : "Message Mera…"}
             className="min-w-0 max-h-40 flex-1 resize-none bg-transparent px-2 py-2 outline-none placeholder:text-muted-foreground"
           />
           <button
