@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { AgeGate } from "@/components/AgeGate";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
@@ -7,5 +8,9 @@ export const Route = createFileRoute("/_authenticated")({
     if (error || !data.user) throw redirect({ to: "/auth" });
     return { user: data.user };
   },
-  component: Outlet,
+  component: AuthenticatedContent,
 });
+function AuthenticatedContent() {
+  const { user } = Route.useRouteContext();
+  return <AgeGate userId={user.id}><Outlet /></AgeGate>;
+}

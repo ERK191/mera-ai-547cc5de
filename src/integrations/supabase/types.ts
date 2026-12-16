@@ -16,16 +16,39 @@ export type Database = {
     Tables: {
       profiles: {
         Row: {
+          birth_date: string | null
           display_name: string
           id: string
         }
+        ComputedFields: never
         Insert: {
+          birth_date?: string | null
           display_name?: string
           id: string
         }
         Update: {
+          birth_date?: string | null
           display_name?: string
           id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -35,6 +58,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           user_id: string
@@ -52,10 +76,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      account_age_status: { Args: Record<PropertyKey, never>; Returns: string }
+      confirm_birth_date: { Args: { _birth_date: string }; Returns: boolean }
       consume_message: { Args: { _limit?: number }; Returns: number }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_adult: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -182,6 +216,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

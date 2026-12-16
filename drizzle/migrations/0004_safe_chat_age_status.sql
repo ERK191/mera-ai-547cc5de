@@ -1,0 +1,4 @@
+ALTER POLICY "Read own roles" ON public.user_roles USING(user_id=(select auth.uid()));
+CREATE FUNCTION public.account_age_status() RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT COALESCE((SELECT CASE WHEN birth_date IS NULL THEN 'unconfirmed' WHEN birth_date > ((now() AT TIME ZONE 'UTC')::date - interval '13 years')::date THEN 'blocked' WHEN birth_date > ((now() AT TIME ZONE 'UTC')::date - interval '18 years')::date THEN 'safe' ELSE 'adult' END FROM public.profiles WHERE id=auth.uid()),'unconfirmed') $$;
+REVOKE ALL ON FUNCTION public.account_age_status() FROM public,anon;
+GRANT EXECUTE ON FUNCTION public.account_age_status() TO authenticated;

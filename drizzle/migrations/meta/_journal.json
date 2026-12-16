@@ -22,6 +22,20 @@
       "when": 1795682136520,
       "tag": "0002_create_account_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797447434718,
+      "tag": "0003_account_age_and_verified_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797447459899,
+      "tag": "0004_safe_chat_age_status",
+      "breakpoints": true
     }
   ]
 }

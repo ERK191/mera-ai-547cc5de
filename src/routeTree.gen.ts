@@ -17,6 +17,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedChatRouteImport } from './routes/_authenticated/chat'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as ApiAccountSafetyRouteImport } from './routes/api/account/safety'
 import { Route as ApiCreateImageRouteImport } from './routes/api/create/image'
 import { Route as ApiCreateProjectRouteImport } from './routes/api/create/project'
 
@@ -59,6 +60,11 @@ const ApiTtsRoute = ApiTtsRouteImport.update({
   path: '/api/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAccountSafetyRoute = ApiAccountSafetyRouteImport.update({
+  id: '/api/account/safety',
+  path: '/api/account/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCreateImageRoute = ApiCreateImageRouteImport.update({
   id: '/api/create/image',
   path: '/api/create/image',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof AuthenticatedChatRoute
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/account/safety': typeof ApiAccountSafetyRoute
   '/api/create/image': typeof ApiCreateImageRoute
   '/api/create/project': typeof ApiCreateProjectRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/chat': typeof AuthenticatedChatRoute
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/account/safety': typeof ApiAccountSafetyRoute
   '/api/create/image': typeof ApiCreateImageRoute
   '/api/create/project': typeof ApiCreateProjectRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/_authenticated/chat': typeof AuthenticatedChatRoute
   '/api/chat': typeof ApiChatRoute
   '/api/tts': typeof ApiTtsRoute
+  '/api/account/safety': typeof ApiAccountSafetyRoute
   '/api/create/image': typeof ApiCreateImageRoute
   '/api/create/project': typeof ApiCreateProjectRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/api/chat'
     | '/api/tts'
+    | '/api/account/safety'
     | '/api/create/image'
     | '/api/create/project'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/api/chat'
     | '/api/tts'
+    | '/api/account/safety'
     | '/api/create/image'
     | '/api/create/project'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/_authenticated/chat'
     | '/api/chat'
     | '/api/tts'
+    | '/api/account/safety'
     | '/api/create/image'
     | '/api/create/project'
   fileRoutesById: FileRoutesById
@@ -150,6 +162,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiTtsRoute: typeof ApiTtsRoute
+  ApiAccountSafetyRoute: typeof ApiAccountSafetyRoute
   ApiCreateImageRoute: typeof ApiCreateImageRoute
   ApiCreateProjectRoute: typeof ApiCreateProjectRoute
 }
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/account/safety': {
+      id: '/api/account/safety'
+      path: '/api/account/safety'
+      fullPath: '/api/account/safety'
+      preLoaderRoute: typeof ApiAccountSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/create/image': {
       id: '/api/create/image'
       path: '/api/create/image'
@@ -248,6 +268,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiChatRoute: ApiChatRoute,
   ApiTtsRoute: ApiTtsRoute,
+  ApiAccountSafetyRoute: ApiAccountSafetyRoute,
   ApiCreateImageRoute: ApiCreateImageRoute,
   ApiCreateProjectRoute: ApiCreateProjectRoute,
 }

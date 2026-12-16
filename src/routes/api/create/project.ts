@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { contentBlock, safetyInstructions } from "@/lib/safety";
 import { generatedProjectSchema } from "@/lib/creation-schema";
 
 const projectRequestSchema = z.object({
@@ -51,14 +52,14 @@ export const Route = createFileRoute("/api/create/project")({
         }
 
         const { consumeCreationMessage, creationFailure, creationJson } = await import("@/lib/creation.server");
-        const allowance = await consumeCreationMessage(request);
+        const allowance = await consumeCreationMessage(request, input.data.prompt);
         if (!allowance.ok) return allowance.response;
 
         try {
           const { streamResponse } = await import("@lovable.dev/ai-gateway");
           const stream = await streamResponse({
             model: "openai/gpt-6.1-sol",
-            instructions: INSTRUCTIONS,
+            instructions: INSTRUCTIONS + "\n" + safetyInstructions(allowance.adult),
             input: `Create this project. Return JSON matching the schema.\n\nUser request:\n${input.data.prompt}`,
             reasoning: { effort: "low" },
             max_output_tokens: 32000,
@@ -87,6 +88,8 @@ export const Route = createFileRoute("/api/create/project")({
 
           const parsed = generatedProjectSchema.safeParse(JSON.parse(output));
           if (!parsed.success) throw new Error("The generated project did not include a valid instant preview.");
+          const blocked = contentBlock(JSON.stringify(parsed.data), allowance.adult);
+          if (blocked) return Response.json({ error: blocked }, { status: 403, headers: { "Cache-Control": "no-store", "X-Mera-Remaining": String(allowance.remaining) } });
           return creationJson(parsed.data, allowance.remaining);
         } catch (error) {
           const response = creationFailure(error, "project");

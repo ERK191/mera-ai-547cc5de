@@ -15,14 +15,14 @@ export const Route = createFileRoute("/api/create/image")({
         }
 
         const { consumeCreationMessage, creationFailure, creationJson } = await import("@/lib/creation.server");
-        const allowance = await consumeCreationMessage(request);
+        const allowance = await consumeCreationMessage(request, input.data.prompt);
         if (!allowance.ok) return allowance.response;
 
         try {
           const { generateImage } = await import("@lovable.dev/ai-gateway");
           const result = await generateImage({
             model: "openai/gpt-image-2.5-sunburst",
-            prompt: input.data.prompt,
+            prompt: "Create a safe, non-explicit image. No nudity, sexual content, exploitation or graphic violence. " + input.data.prompt,
             size: "1024x1024",
             quality: "medium",
             output_format: "jpeg",

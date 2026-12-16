@@ -7,19 +7,18 @@ import {
   RateLimitError,
   RequestRejectedError,
 } from "@lovable.dev/ai-gateway";
-import { authenticateRequest } from "@/lib/request-auth.server";
+import { safetyAccess } from "@/lib/safety.server";
 import { LIMIT_MESSAGE } from "@/lib/message-limit";
 
 export type CreationAllowance =
-  | { ok: true; remaining: number }
+  | { ok: true; remaining: number; adult: boolean }
   | { ok: false; response: Response };
 
 /** Every creation counts as one of the account's fixed weekly messages. */
-export async function consumeCreationMessage(request: Request): Promise<CreationAllowance> {
-  const client = await authenticateRequest(request);
-  if (!client) {
-    return { ok: false, response: Response.json({ error: "Please sign in to create with Mera." }, { status: 401 }) };
-  }
+export async function consumeCreationMessage(request: Request, prompt: string): Promise<CreationAllowance> {
+  const access = await safetyAccess(request, prompt);
+  if (!access.ok) return access;
+  const { client, adult } = access;
   const { data: remaining, error } = await client.rpc("consume_message");
   if (error || remaining === null) {
     return { ok: false, response: Response.json({ error: "Couldn’t check your weekly messages. Please try again." }, { status: 503 }) };
@@ -33,7 +32,7 @@ export async function consumeCreationMessage(request: Request): Promise<Creation
       ),
     };
   }
-  return { ok: true, remaining };
+  return { ok: true, remaining, adult };
 }
 
 export function creationFailure(error: unknown, creation: "image" | "project"): Response {
