@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add a settings button for voice replies, chat mode and account-safety status; verify the controls and saved voice preference.
+
 - [ ] Add a per-account, per-version “What’s changed” note when Mera starts after an update.
 - [ ] Let Assistant mode create images and downloadable app/game source projects with build instructions; do not claim unsigned source is an APK, IPA or EXE.
 - [ ] Make generated apps/games playable instantly in Mera without user API keys, paid add-ons or local setup.

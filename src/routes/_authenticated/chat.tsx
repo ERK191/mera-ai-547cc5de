@@ -26,6 +26,7 @@ import { ScreenShare } from "@/components/ScreenShare";
 import { SCREEN_FILE_NAME } from "@/lib/screen-share";
 import { WhatsChanged } from "@/components/WhatsChanged";
 import { ChatMessagePart } from "@/components/ChatMessagePart";
+import { ChatSettings } from "@/components/ChatSettings";
 import { classifyCreationRequest, type CreationKind } from "@/lib/creation-requests";
 import { generatedImageSchema, generatedProjectSchema } from "@/lib/creation-schema";
 
@@ -98,7 +99,7 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
   const [mode, setMode] = useState<"assistant" | "roleplay">(
     () => (localStorage.getItem(STORE + "-mode") as "roleplay") || "assistant",
   );
-  const [voiceOn, setVoiceOn] = useState(true);
+  const [voiceOn, setVoiceOn] = useState(() => localStorage.getItem(STORE + "-voice") !== "off");
   const [input, setInput] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
@@ -153,7 +154,8 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
     }
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, status]);
-  useEffect(() => localStorage.setItem(STORE + "-mode", mode), [mode]);
+  useEffect(() => localStorage.setItem(STORE + "-mode", mode), [mode, STORE]);
+  useEffect(() => localStorage.setItem(STORE + "-voice", voiceOn ? "on" : "off"), [voiceOn, STORE]);
   useEffect(() => inputRef.current?.focus(), [status, creationBusy]);
 
   async function speak(text: string) {
@@ -418,6 +420,13 @@ function App({ initial, store: STORE, userId }: { initial: UIMessage[]; store: s
             ))}
           </div>
           <div className="ml-auto flex gap-1">
+            <ChatSettings
+              userId={userId}
+              mode={mode}
+              onModeChange={setMode}
+              voiceOn={voiceOn}
+              onVoiceChange={setVoiceOn}
+            />
             <button
               aria-label="Toggle voice"
               onClick={() => setVoiceOn((v) => !v)}
