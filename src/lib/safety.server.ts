@@ -9,7 +9,9 @@ export async function safetyAccess(request: Request, text = "") {
   const parsed = ageStatusSchema.safeParse(data);
   if (error || !parsed.success) return deny("Couldn’t check your age settings. Try again.", 503);
   if (parsed.data === "unconfirmed") return deny("Confirm your birth date before using Mera.", 403);
-  if (parsed.data === "blocked") return deny("Mera requires a minimum age of 13.", 403);
+  if (parsed.data === "blocked" || parsed.data === "parent_required") {
+    return deny("A parent or guardian must set up parental controls before this account can use Mera.", 403);
+  }
   const adult = parsed.data === "adult";
   const blocked = contentBlock(text, adult);
   if (blocked) return deny(blocked, 403);

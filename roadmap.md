@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Require parent/guardian setup before under-13 access, keep those accounts in safe mode, and apply Erick's owner-only unblock without removing safety filters.
+
 - [x] Add a settings button for voice replies, chat mode and account-safety status; verify the controls and saved voice preference.
 
 - [ ] Add a per-account, per-version “What’s changed” note when Mera starts after an update.

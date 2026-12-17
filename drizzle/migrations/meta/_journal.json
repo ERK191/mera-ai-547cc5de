@@ -36,6 +36,13 @@
       "when": 1797447459899,
       "tag": "0004_safe_chat_age_status",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797509129512,
+      "tag": "0005_parental_controls_and_owner_unblock",
+      "breakpoints": true
     }
   ]
 }

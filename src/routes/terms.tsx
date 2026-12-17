@@ -26,7 +26,8 @@ function TermsPage() {
       </LegalSection>
 
       <LegalSection title="2. Who may use Mera">
-        <p>You must be at least 13 years old, or older if the law where you live requires it. If you are under 18, you may use Mera only with permission from a parent or legal guardian.</p>
+        <p>If you are under 13, a parent or legal guardian must give permission and complete Mera's parental-control setup before you can use the platform. Without that setup, under-13 accounts cannot access chat or creations. Higher minimum-age rules where you live still apply.</p>
+        <p>All under-18 accounts use safe, age-appropriate chat. Mature, non-explicit topics are restricted to adults, and explicit sexual content is prohibited for everyone.</p>
         <p>You must provide accurate account information, keep your sign-in details secure and tell us if someone accesses your account without permission. You are responsible for activity through your account.</p>
       </LegalSection>
 

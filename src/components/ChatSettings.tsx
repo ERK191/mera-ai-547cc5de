@@ -24,7 +24,8 @@ type ChatSettingsProps = {
 const safetyLabels = {
   safe: "Safe chat · ages 13–17",
   adult: "Adult account · 18+",
-  blocked: "Chat unavailable",
+  blocked: "Parent/guardian setup required",
+  parent_required: "Parent/guardian setup required",
   unconfirmed: "Age not confirmed",
 } as const;
 

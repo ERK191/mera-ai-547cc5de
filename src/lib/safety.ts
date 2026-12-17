@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const ageStatusSchema = z.enum(["unconfirmed", "blocked", "safe", "adult"]);
+export const ageStatusSchema = z.enum(["unconfirmed", "blocked", "parent_required", "safe", "adult"]);
 export type AgeStatus = z.infer<typeof ageStatusSchema>;
 export const SAFETY_BLOCK = "Mera can’t help with explicit sexual content, exploitation or harmful instructions. Try a safe, non-explicit request.";
 export const MATURE_BLOCK = "This topic is restricted to adults. You can still ask Mera for safe chat, learning, coding and non-explicit stories.";
@@ -28,5 +28,5 @@ export function ageFromBirthDate(birth: string, today = new Date()): AgeStatus {
   const date = new Date(birth + "T00:00:00Z");
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0,10) !== birth || date > today) return "unconfirmed";
   const age = today.getUTCFullYear() - date.getUTCFullYear() - (today.getUTCMonth() < date.getUTCMonth() || (today.getUTCMonth() === date.getUTCMonth() && today.getUTCDate() < date.getUTCDate()) ? 1 : 0);
-  return age < 13 ? "blocked" : age < 18 ? "safe" : "adult";
+  return age < 13 ? "parent_required" : age < 18 ? "safe" : "adult";
 }
