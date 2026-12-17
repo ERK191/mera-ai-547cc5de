@@ -56,8 +56,8 @@ export const Route = createFileRoute("/api/account/safety")({
         }
 
         if ("parentEmail" in input.data) {
-          const { error } = await client.rpc("set_parental_controls", { _parent_email: input.data.parentEmail });
-          if (error) {
+          const saved = await saveParentalControls(request, input.data.parentEmail);
+          if (!saved) {
             return Response.json(
               { error: "Couldn’t save parental controls. Check the email and confirm this account is under 13." },
               { status: 400, headers },
