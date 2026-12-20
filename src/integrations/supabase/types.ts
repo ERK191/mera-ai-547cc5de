@@ -14,19 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      parental_controls: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          parent_email: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          parent_email: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          parent_email?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parental_controls_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
+          age_access_override: boolean
           birth_date: string | null
           display_name: string
           id: string
         }
         ComputedFields: never
         Insert: {
+          age_access_override?: boolean
           birth_date?: string | null
           display_name?: string
           id: string
         }
         Update: {
+          age_access_override?: boolean
           birth_date?: string | null
           display_name?: string
           id?: string
@@ -87,6 +123,10 @@ export type Database = {
         Returns: boolean
       }
       is_adult: { Args: Record<PropertyKey, never>; Returns: boolean }
+      set_parental_controls: {
+        Args: { _parent_email: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
