@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Add Mera's iPhone app: screens for sign-in, age check, parental setup, chat, settings, privacy and account deletion, plus the account and chat services it calls.
+- [ ] Connect phone sign-in to Mera accounts — waits for the phone's account client, which Lovable writes at the start of the next message; then install the sign-in binding, swap `expo/lib/session.ts` to it, and verify sign-in, age check and a chat reply in Quick view.
+- [ ] Replace the placeholder app icon and write the store listing before a TestFlight upload (needs Erick's paid Apple Developer membership).
+- [ ] Phone voice replies and the 3D avatar are not in the phone app yet.
+
 - [ ] Require parent/guardian setup before under-13 access, keep those accounts in safe mode, and apply Erick's owner-only unblock without removing safety filters.
 
 - [x] Add a settings button for voice replies, chat mode and account-safety status; verify the controls and saved voice preference.

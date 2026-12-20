@@ -20,6 +20,11 @@ import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as ApiAccountSafetyRouteImport } from './routes/api/account/safety'
 import { Route as ApiCreateImageRouteImport } from './routes/api/create/image'
 import { Route as ApiCreateProjectRouteImport } from './routes/api/create/project'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicBirthDateRouteImport } from './routes/api/public/birth-date'
+import { Route as ApiPublicMessagesRouteImport } from './routes/api/public/messages'
+import { Route as ApiPublicParentalControlsRouteImport } from './routes/api/public/parental-controls'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -75,6 +80,32 @@ const ApiCreateProjectRoute = ApiCreateProjectRouteImport.update({
   path: '/api/create/project',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBirthDateRoute = ApiPublicBirthDateRouteImport.update({
+  id: '/api/public/birth-date',
+  path: '/api/public/birth-date',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMessagesRoute = ApiPublicMessagesRouteImport.update({
+  id: '/api/public/messages',
+  path: '/api/public/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicParentalControlsRoute =
+  ApiPublicParentalControlsRouteImport.update({
+    id: '/api/public/parental-controls',
+    path: '/api/public/parental-controls',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -87,6 +118,11 @@ export interface FileRoutesByFullPath {
   '/api/account/safety': typeof ApiAccountSafetyRoute
   '/api/create/image': typeof ApiCreateImageRoute
   '/api/create/project': typeof ApiCreateProjectRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/birth-date': typeof ApiPublicBirthDateRoute
+  '/api/public/messages': typeof ApiPublicMessagesRoute
+  '/api/public/parental-controls': typeof ApiPublicParentalControlsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -99,6 +135,11 @@ export interface FileRoutesByTo {
   '/api/account/safety': typeof ApiAccountSafetyRoute
   '/api/create/image': typeof ApiCreateImageRoute
   '/api/create/project': typeof ApiCreateProjectRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/birth-date': typeof ApiPublicBirthDateRoute
+  '/api/public/messages': typeof ApiPublicMessagesRoute
+  '/api/public/parental-controls': typeof ApiPublicParentalControlsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +154,11 @@ export interface FileRoutesById {
   '/api/account/safety': typeof ApiAccountSafetyRoute
   '/api/create/image': typeof ApiCreateImageRoute
   '/api/create/project': typeof ApiCreateProjectRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/birth-date': typeof ApiPublicBirthDateRoute
+  '/api/public/messages': typeof ApiPublicMessagesRoute
+  '/api/public/parental-controls': typeof ApiPublicParentalControlsRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +173,11 @@ export interface FileRouteTypes {
     | '/api/account/safety'
     | '/api/create/image'
     | '/api/create/project'
+    | '/api/public/account'
+    | '/api/public/birth-date'
+    | '/api/public/messages'
+    | '/api/public/parental-controls'
+    | '/api/public/version'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -139,6 +190,11 @@ export interface FileRouteTypes {
     | '/api/account/safety'
     | '/api/create/image'
     | '/api/create/project'
+    | '/api/public/account'
+    | '/api/public/birth-date'
+    | '/api/public/messages'
+    | '/api/public/parental-controls'
+    | '/api/public/version'
   id:
     | '__root__'
     | '/'
@@ -152,6 +208,11 @@ export interface FileRouteTypes {
     | '/api/account/safety'
     | '/api/create/image'
     | '/api/create/project'
+    | '/api/public/account'
+    | '/api/public/birth-date'
+    | '/api/public/messages'
+    | '/api/public/parental-controls'
+    | '/api/public/version'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,6 +226,11 @@ export interface RootRouteChildren {
   ApiAccountSafetyRoute: typeof ApiAccountSafetyRoute
   ApiCreateImageRoute: typeof ApiCreateImageRoute
   ApiCreateProjectRoute: typeof ApiCreateProjectRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicBirthDateRoute: typeof ApiPublicBirthDateRoute
+  ApiPublicMessagesRoute: typeof ApiPublicMessagesRoute
+  ApiPublicParentalControlsRoute: typeof ApiPublicParentalControlsRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -246,6 +312,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCreateProjectRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/birth-date': {
+      id: '/api/public/birth-date'
+      path: '/api/public/birth-date'
+      fullPath: '/api/public/birth-date'
+      preLoaderRoute: typeof ApiPublicBirthDateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/messages': {
+      id: '/api/public/messages'
+      path: '/api/public/messages'
+      fullPath: '/api/public/messages'
+      preLoaderRoute: typeof ApiPublicMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/parental-controls': {
+      id: '/api/public/parental-controls'
+      path: '/api/public/parental-controls'
+      fullPath: '/api/public/parental-controls'
+      preLoaderRoute: typeof ApiPublicParentalControlsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -271,6 +372,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAccountSafetyRoute: ApiAccountSafetyRoute,
   ApiCreateImageRoute: ApiCreateImageRoute,
   ApiCreateProjectRoute: ApiCreateProjectRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicBirthDateRoute: ApiPublicBirthDateRoute,
+  ApiPublicMessagesRoute: ApiPublicMessagesRoute,
+  ApiPublicParentalControlsRoute: ApiPublicParentalControlsRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

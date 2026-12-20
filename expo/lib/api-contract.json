@@ -1,0 +1,253 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [
+    {
+      "name": "confirmBirthDate",
+      "method": "POST",
+      "path": "/api/public/birth-date",
+      "file": "src/routes/api/public/birth-date.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "birthDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "birthDate"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "unconfirmed",
+              "parent_required",
+              "safe",
+              "adult"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteAccount",
+      "method": "DELETE",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAccount",
+      "method": "GET",
+      "path": "/api/public/account",
+      "file": "src/routes/api/public/account.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "unconfirmed",
+              "parent_required",
+              "safe",
+              "adult"
+            ]
+          },
+          "admin": {
+            "type": "boolean"
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "weeklyLimit": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "displayName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "admin",
+          "remaining",
+          "weeklyLimit",
+          "displayName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendMessage",
+      "method": "POST",
+      "path": "/api/public/messages",
+      "file": "src/routes/api/public/messages.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "messages": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "assistant"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8000
+                }
+              },
+              "required": [
+                "role",
+                "text"
+              ]
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "assistant",
+              "roleplay"
+            ]
+          }
+        },
+        "required": [
+          "messages",
+          "mode"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reply": {
+            "type": "string"
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "reply",
+          "remaining"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setParentalControls",
+      "method": "POST",
+      "path": "/api/public/parental-controls",
+      "file": "src/routes/api/public/parental-controls.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "parentEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?!\\.)(?!.*\\.\\.)([A-Za-z0-9_'+\\-\\.]*)[A-Za-z0-9_+-]@([A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "parentApproved": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "parentEmail",
+          "parentApproved"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "unconfirmed",
+              "parent_required",
+              "safe",
+              "adult"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/account.ts": "sha256:8955e19a2225c09f7ba1a44a23ae05820054d9e1d8e8dd08d8a76fdc8d13fa7a",
+    "src/lib/message-limit.ts": "sha256:dd5cae5a5d21aaedf21a02fbaf3cdb090b7f95a7f557bbbd18046bb7f14d2ae2",
+    "src/lib/personas.ts": "sha256:a5f62b9b3affc3917af067a99dd0dbb26675e03eac1a9fa814d22758de628516",
+    "src/lib/phone-account.server.ts": "sha256:9d9d2f3a1dc3d7da0e88e4b59ae48819bb61a1b9d2ec8ee5f31c108016e3bece",
+    "src/lib/phone-chat.server.ts": "sha256:4894bcf9dbfa5ab714ca23dd71067a72ba38b3813d3d75e7cc229b10bc4e7839",
+    "src/lib/safety.ts": "sha256:22e29cf065dc40142e407b7c1b2380e8526d2209f96d00d24dcc4b13bd00a314",
+    "src/routes/api/public/account.ts": "sha256:2df230fb0a78c357ca1f2b56d33f5bd9a951315d29b61d5e8520f5a43fb47ae1",
+    "src/routes/api/public/birth-date.ts": "sha256:765745f3c21aefc348d80837ced0c30b4a8697199b852045952f21f618efa211",
+    "src/routes/api/public/messages.ts": "sha256:b0ca5af2c0f312eb071a333d05082648ef6df7ceb96cea43ddb7e2db5a68c40f",
+    "src/routes/api/public/parental-controls.ts": "sha256:69634c33f6ca0e93c652ec11d73a175ceac92a0d2a75274cb1c061a8e847c8c1",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

@@ -5,9 +5,12 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { apiContractPlugin } from "./scripts/api-contract";
 
 export default defineConfig({
   vite: {
+    // Regenerates the phone app's typed client whenever an operation under src/routes/api/public changes.
+    plugins: [apiContractPlugin()],
     optimizeDeps: {
       // Prebundle lazy-route UI with React at startup. Late discovery can leave
       // an already-open preview mixing old and new React dependency modules.

@@ -15,7 +15,9 @@ import { LovablePreviewTextSelection } from "../components/lovable-preview-text-
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { ExpandHost } from "../components/ui/ExpandCard";
+import { AccountProvider } from "../lib/account";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
@@ -86,12 +88,25 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LovableApiGate>
+                    <AccountProvider>
+                      <Stack
+                        screenOptions={{
+                          headerShown: false,
+                          ...platformStackOptions,
+                          contentStyle: { backgroundColor: navigationThemes[scheme].colors.background },
+                        }}
+                      >
+                        <Stack.Screen name="index" />
+                        <Stack.Screen name="settings" options={{ headerShown: true, title: "Settings", headerShadowVisible: false }} />
+                        <Stack.Screen name="privacy" options={{ headerShown: true, title: "Privacy", headerShadowVisible: false }} />
+                        <Stack.Screen
+                          name="delete-account"
+                          options={{ headerShown: true, title: "Delete account", headerShadowVisible: false }}
+                        />
+                      </Stack>
+                    </AccountProvider>
+                  </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

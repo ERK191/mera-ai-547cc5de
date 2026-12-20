@@ -23,3 +23,5 @@
 - Enforce the weekly allowance atomically in the database with a fixed limit and UTC Monday buckets; never accept a client-selected allowance.
 - Keep browser chat history scoped to the authenticated user ID so shared devices do not expose another account’s conversation.
 - User-facing display names live in owner-only profiles created by an auth signup trigger, separate from credentials and any roles.
+- The phone app lives in `expo/` and reaches accounts, age checks and chat only through zod-declared operations under `src/routes/api/public/`, so the weekly allowance and safety rules are enforced once on the server for web and phone alike.
+- Phone screens take the signed-in account from `expo/lib/session.ts` alone, so the sign-in provider can change without touching screens.
