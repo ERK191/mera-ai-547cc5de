@@ -1,4 +1,4 @@
-name: Build iOS IPA Sideload
+name: Build iOS IPA
 
 on:
   workflow_dispatch:
@@ -16,21 +16,24 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies & Prebuild iOS
-        working-directory: expo
+      - name: Build Web App
         run: |
           npm install --legacy-peer-deps
-          npx expo prebuild --platform ios --no-install
-          sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" ios/Podfile
-          cd ios && pod install
+          npm run build
+
+      - name: Wrap with Capacitor (iOS 13.0+)
+        run: |
+          npm install @capacitor/core@5 @capacitor/cli@5 @capacitor/ios@5 --legacy-peer-deps
+          npx cap init "Mera AI" "com.erk191.meraai" --web-dir dist
+          npx cap add ios
+          sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" ios/App/Podfile
+          npx cap sync ios
 
       - name: Build & Package IPA
-        working-directory: expo/ios
+        working-directory: ios/App
         run: |
-          WORKSPACE=$(ls -d *.xcworkspace | head -n 1)
-          SCHEME="${WORKSPACE%.xcworkspace}"
-          xcodebuild -workspace "$WORKSPACE" \
-            -scheme "$SCHEME" \
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
             -configuration Release \
             -sdk iphoneos \
             -archivePath $PWD/build/App.xcarchive \
@@ -40,11 +43,11 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             archive
           mkdir -p Payload
-          cp -r $PWD/build/App.xcarchive/Products/Applications/*.app Payload/
+          cp -r $PWD/build/App.xcarchive/Products/Applications/App.app Payload/
           zip -r MeraAI.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MeraAI-ipa
-          path: expo/ios/MeraAI.ipa
+          path: ios/App/MeraAI.ipa
