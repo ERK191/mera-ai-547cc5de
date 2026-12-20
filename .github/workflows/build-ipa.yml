@@ -1,4 +1,4 @@
-name: Build iOS IPA
+name: Build iOS IPA Sideload
 
 on:
   workflow_dispatch:
@@ -21,6 +21,7 @@ jobs:
         run: |
           npm install --legacy-peer-deps
           npx expo prebuild --platform ios --no-install
+          sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" ios/Podfile
           cd ios && pod install
 
       - name: Build & Package IPA
@@ -33,6 +34,7 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -archivePath $PWD/build/App.xcarchive \
+            IPHONEOS_DEPLOYMENT_TARGET=13.0 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
