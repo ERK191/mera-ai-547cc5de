@@ -16,17 +16,25 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Build Web App
+      - name: Wrap Published URL with Capacitor (iOS 13.0+)
         run: |
-          npm install --legacy-peer-deps
-          npm run build
-
-      - name: Wrap with Capacitor (iOS 13.0+)
-        run: |
-          WEB_DIR=$(find . -maxdepth 3 -name "index.html" -not -path "./node_modules/*" -not -path "./expo/*" -not -path "./public/*" | head -n 1 | xargs dirname)
-          echo "Detected build folder: $WEB_DIR"
+          mkdir -p www
+          echo '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0;url=https://lovable.app"></head><body></body></html>' > www/index.html
           npm install @capacitor/core@5 @capacitor/cli@5 @capacitor/ios@5 --legacy-peer-deps
-          npx cap init "Mera AI" "com.erk191.meraai" --web-dir "$WEB_DIR"
+          npx cap init "Mera AI" "com.erk191.meraai" --web-dir www
+          cat << 'EOF' > capacitor.config.ts
+          import { CapacitorConfig } from '@capacitor/cli';
+          const config: CapacitorConfig = {
+            appId: 'com.erk191.meraai',
+            appName: 'Mera AI',
+            webDir: 'www',
+            server: {
+              url: 'https://lovable.app',
+              cleartext: true
+            }
+          };
+          export default config;
+          EOF
           npx cap add ios
           sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" ios/App/Podfile
           npx cap sync ios
