@@ -1,7 +1,5 @@
 # Mera Ai
 
-hey ai i want a powerfull ai and with this 3D model in .VRM
-
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://mera-ai.lovable.app
