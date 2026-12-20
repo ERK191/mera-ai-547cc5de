@@ -14,7 +14,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Build Web App
         run: |
@@ -23,8 +23,10 @@ jobs:
 
       - name: Wrap with Capacitor (iOS 13.0+)
         run: |
+          WEB_DIR=$(find . -maxdepth 3 -name "index.html" -not -path "./node_modules/*" -not -path "./expo/*" -not -path "./public/*" | head -n 1 | xargs dirname)
+          echo "Detected build folder: $WEB_DIR"
           npm install @capacitor/core@5 @capacitor/cli@5 @capacitor/ios@5 --legacy-peer-deps
-          npx cap init "Mera AI" "com.erk191.meraai" --web-dir dist
+          npx cap init "Mera AI" "com.erk191.meraai" --web-dir "$WEB_DIR"
           npx cap add ios
           sed -i '' "s/platform :ios, .*/platform :ios, '13.0'/" ios/App/Podfile
           npx cap sync ios
