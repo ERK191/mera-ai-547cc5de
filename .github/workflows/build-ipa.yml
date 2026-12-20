@@ -19,7 +19,7 @@ jobs:
       - name: Install dependencies & Prebuild iOS
         working-directory: expo
         run: |
-          npm install
+          npm install --legacy-peer-deps
           npx expo prebuild --platform ios --no-install
           cd ios && pod install
 
